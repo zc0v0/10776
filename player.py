@@ -1,5 +1,6 @@
 import pygame
 import math
+import os
 from config import (
     PLAYER_SPEED, PLAYER_WATER_SPEED, 
     PLAYER_START_HEAT, PLAYER_MAX_HEAT, PLAYER_EXPLOSION_HEAT,
@@ -8,6 +9,29 @@ from config import (
     TILE_SIZE, TERRAIN_WATER, TERRAIN_WALL, TERRAIN_ICE,
     GREEN, BLACK
 )
+
+
+def get_chinese_font_for_player(size):
+    font_paths = [
+        "C:/Windows/Fonts/msyh.ttc",
+        "C:/Windows/Fonts/simhei.ttf",
+        "C:/Windows/Fonts/simsun.ttc",
+    ]
+    
+    for font_path in font_paths:
+        if os.path.exists(font_path):
+            try:
+                return pygame.font.Font(font_path, size)
+            except:
+                continue
+    
+    try:
+        return pygame.font.SysFont("microsoftyahei", size)
+    except:
+        try:
+            return pygame.font.SysFont("simhei", size)
+        except:
+            return pygame.font.Font(None, size)
 
 
 class Player:
@@ -178,7 +202,7 @@ class Player:
             pygame.draw.rect(screen, color,
                             (HEAT_BAR_X + 2, HEAT_BAR_Y + 2, fill_width, HEAT_BAR_HEIGHT - 4))
         
-        font = pygame.font.Font(None, 20)
+        font = get_chinese_font_for_player(24)
         status_text = ""
         if self.is_in_water:
             status_text = "冷却中..."
@@ -187,7 +211,7 @@ class Player:
         
         if status_text:
             text_surface = font.render(status_text, True, WHITE)
-            screen.blit(text_surface, (HEAT_BAR_X, HEAT_BAR_Y + HEAT_BAR_HEIGHT + 5))
+            screen.blit(text_surface, (HEAT_BAR_X, HEAT_BAR_Y + HEAT_BAR_HEIGHT + 8))
         
         heat_text = font.render(f"热量: {int(self.heat)}%", True, WHITE)
-        screen.blit(heat_text, (HEAT_BAR_X + HEAT_BAR_WIDTH + 10, HEAT_BAR_Y))
+        screen.blit(heat_text, (HEAT_BAR_X + HEAT_BAR_WIDTH + 15, HEAT_BAR_Y + 2))

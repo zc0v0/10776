@@ -1,5 +1,6 @@
 import pygame
 import sys
+import os
 from config import (
     SCREEN_WIDTH, SCREEN_HEIGHT, FPS,
     STATE_MENU, STATE_PLAYING, STATE_GAME_OVER, STATE_WIN,
@@ -13,6 +14,32 @@ from terrain_manager import TerrainManager
 from explosion import Explosion
 
 
+def get_chinese_font(size):
+    font_paths = [
+        "C:/Windows/Fonts/msyh.ttc",
+        "C:/Windows/Fonts/simhei.ttf",
+        "C:/Windows/Fonts/simsun.ttc",
+        "C:/Windows/Fonts/STKAITI.TTF",
+        "/System/Library/Fonts/PingFang.ttc",
+        "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+    ]
+    
+    for font_path in font_paths:
+        if os.path.exists(font_path):
+            try:
+                return pygame.font.Font(font_path, size)
+            except:
+                continue
+    
+    try:
+        return pygame.font.SysFont("microsoftyahei", size)
+    except:
+        try:
+            return pygame.font.SysFont("simhei", size)
+        except:
+            return pygame.font.Font(None, size)
+
+
 class Game:
     def __init__(self):
         pygame.init()
@@ -21,9 +48,10 @@ class Game:
         pygame.display.set_caption("热量管理坦克大战")
         
         self.clock = pygame.time.Clock()
-        self.font_large = pygame.font.Font(None, 72)
-        self.font_medium = pygame.font.Font(None, 48)
-        self.font_small = pygame.font.Font(None, 32)
+        self.font_large = get_chinese_font(64)
+        self.font_medium = get_chinese_font(40)
+        self.font_small = get_chinese_font(26)
+        self.font_tiny = get_chinese_font(20)
         
         self.state = STATE_MENU
         self.running = True
@@ -186,24 +214,25 @@ class Game:
         self.draw_hud()
     
     def draw_hud(self):
-        score_text = self.font_small.render(f"击杀: {self.enemies_killed}/{self.total_enemies}", True, WHITE)
-        self.screen.blit(score_text, (SCREEN_WIDTH - 180, 10))
+        score_text = self.font_medium.render(f"击杀: {self.enemies_killed}/{self.total_enemies}", True, WHITE)
+        score_rect = score_text.get_rect()
+        self.screen.blit(score_text, (SCREEN_WIDTH - score_rect.width - 30, 30))
         
-        instruction1 = self.font_small.render("WASD/方向键: 移动  空格: 射击", True, WHITE)
-        self.screen.blit(instruction1, (10, SCREEN_HEIGHT - 40))
+        instruction1 = self.font_tiny.render("WASD/方向键: 移动  空格: 射击", True, WHITE)
+        self.screen.blit(instruction1, (20, SCREEN_HEIGHT - 50))
         
-        instruction2 = self.font_small.render("提示: 进入水域可快速冷却，但会减速", True, YELLOW)
-        self.screen.blit(instruction2, (10, SCREEN_HEIGHT - 70))
+        instruction2 = self.font_tiny.render("提示: 进入水域可快速冷却，但会减速", True, YELLOW)
+        self.screen.blit(instruction2, (20, SCREEN_HEIGHT - 80))
     
     def draw_menu(self):
         self.screen.fill(BLACK)
         
         title = self.font_large.render("热量管理坦克大战", True, RED)
-        title_rect = title.get_rect(center=(SCREEN_WIDTH // 2, 100))
+        title_rect = title.get_rect(center=(SCREEN_WIDTH // 2, 90))
         self.screen.blit(title, title_rect)
         
         subtitle = self.font_medium.render("摒弃血条，热量为王", True, ORANGE)
-        subtitle_rect = subtitle.get_rect(center=(SCREEN_WIDTH // 2, 170))
+        subtitle_rect = subtitle.get_rect(center=(SCREEN_WIDTH // 2, 160))
         self.screen.blit(subtitle, subtitle_rect)
         
         rules = [
@@ -223,13 +252,16 @@ class Game:
         
         y_offset = 220
         for rule in rules:
+            if rule == "":
+                y_offset += 15
+                continue
             text = self.font_small.render(rule, True, WHITE)
             text_rect = text.get_rect(center=(SCREEN_WIDTH // 2, y_offset))
             self.screen.blit(text, text_rect)
-            y_offset += 30
+            y_offset += 38
         
         start_text = self.font_medium.render("按 空格键 开始游戏", True, GREEN)
-        start_rect = start_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT - 80))
+        start_rect = start_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT - 100))
         self.screen.blit(start_text, start_rect)
     
     def draw_game_over(self):
@@ -241,19 +273,19 @@ class Game:
         self.screen.blit(overlay, (0, 0))
         
         game_over_text = self.font_large.render("游戏结束", True, RED)
-        game_over_rect = game_over_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 50))
+        game_over_rect = game_over_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 80))
         self.screen.blit(game_over_text, game_over_rect)
         
         reason_text = self.font_medium.render("热量过载，坦克自爆！", True, YELLOW)
-        reason_rect = reason_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 10))
+        reason_rect = reason_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2))
         self.screen.blit(reason_text, reason_rect)
         
         score_text = self.font_small.render(f"击杀敌人: {self.enemies_killed}", True, WHITE)
-        score_rect = score_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 60))
+        score_rect = score_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 70))
         self.screen.blit(score_text, score_rect)
         
-        restart_text = self.font_small.render("按 R 键返回菜单", True, GREEN)
-        restart_rect = restart_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 100))
+        restart_text = self.font_medium.render("按 R 键返回菜单", True, GREEN)
+        restart_rect = restart_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 130))
         self.screen.blit(restart_text, restart_rect)
     
     def draw_win(self):
@@ -265,13 +297,13 @@ class Game:
         self.screen.blit(overlay, (0, 0))
         
         win_text = self.font_large.render("胜利！", True, GREEN)
-        win_rect = win_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 50))
+        win_rect = win_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 80))
         self.screen.blit(win_text, win_rect)
         
         heat_text = self.font_medium.render(f"剩余热量: {int(self.player.heat) if self.player else 0}%", True, YELLOW)
-        heat_rect = heat_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 10))
+        heat_rect = heat_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2))
         self.screen.blit(heat_text, heat_rect)
         
-        restart_text = self.font_small.render("按 R 键返回菜单", True, GREEN)
-        restart_rect = restart_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 60))
+        restart_text = self.font_medium.render("按 R 键返回菜单", True, GREEN)
+        restart_rect = restart_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 80))
         self.screen.blit(restart_text, restart_rect)
