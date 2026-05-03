@@ -99,7 +99,7 @@ class Game:
                         self.state = STATE_PLAYING
                     elif event.key == pygame.K_SPACE and self.state == STATE_PLAYING:
                         self.player_shoot(current_time)
-                    elif event.key == pygame.K_r and (self.state == STATE_GAME_OVER or self.state == STATE_WIN):
+                    elif event.key in (pygame.K_r, pygame.K_R) and (self.state == STATE_GAME_OVER or self.state == STATE_WIN):
                         self.state = STATE_MENU
             
             if self.state == STATE_MENU:
